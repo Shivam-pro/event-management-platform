@@ -1,11 +1,23 @@
 import express from "express";
+import cors from "cors"
+import "dotenv/config";
+import { connectToDB } from "./lib/db.js";
+import orgRouter from "./routes/orgRoutes.js";
 
 const app = express();
+app.use(express.json({ limit: "10mb" }));
+app.use(cors())
+
+await connectToDB();
 
 app.get("/", (req, res)=>{
     res.send("server is running");
 })
 
-app.listen(5000, ()=>{
+app.use('/api/users', orgRouter);
+
+const PORT = process.env.PORT || 5000;
+
+app.listen(PORT, ()=>{
     console.log("server is running on port: http://localhost:5000");
 })
