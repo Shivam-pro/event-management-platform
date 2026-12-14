@@ -1,5 +1,6 @@
-import { useContext, useState } from 'react'
+import { useContext, useEffect, useState } from 'react'
 import { AuthContext } from '../../context/AuthContext.jsx';
+import { EventContext } from '../../context/EventContext.jsx'
 
 // Sample data shaped like the Event model. Replace with your API response.
 const sample = [
@@ -23,8 +24,9 @@ const statusStyle = {
 
 const focus = 'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-amber-500'
 
-export default function Dashboard({ orgName = 'ABC Tech Club', events = sample, recentRegistrations = sampleRegistrations, onCreate, onOpen }) {
-    const {navigate} = useContext(AuthContext);
+export default function Dashboard({ recentRegistrations = sampleRegistrations, onCreate, onOpen }) {
+    const {navigate, authUser} = useContext(AuthContext);
+    const {events, getEvents} = useContext(EventContext)
     const [filter, setFilter] = useState('all')
     const [search, setSearch] = useState('')
 
@@ -47,15 +49,23 @@ export default function Dashboard({ orgName = 'ABC Tech Club', events = sample, 
         ['Active events', live],
         ['Total registrations', total],
     ]
+    console.log("groups: ",groups)
+
+    useEffect(()=>{
+        if(authUser){
+            getEvents()
+        }
+    },[authUser])
+    // console.log(events)
 
     return (
         <main className="min-h-screen bg-slate-100 px-5 py-8 text-indigo-950">
             <div className="mx-auto max-w-4xl">
                 <header className="flex flex-wrap items-center justify-between gap-4">
                     <div>
-                        <h1 className="text-3xl font-extrabold">{orgName}</h1>
+                        <h1 className="text-3xl font-extrabold">{authUser?.orgname}</h1>
                     </div>
-                    <button onClick={()=>navigate("/createevent")} className={`rounded-lg bg-amber-400 px-4 py-2 font-semibold hover:bg-amber-300 ${focus} cursor-pointer`}>
+                    <button onClick={()=>navigate('/dashboard/createevent')} className={`rounded-lg bg-amber-400 px-4 py-2 font-semibold hover:bg-amber-300 ${focus} cursor-pointer`}>
                         Create event
                     </button>
                 </header>
@@ -111,7 +121,7 @@ export default function Dashboard({ orgName = 'ABC Tech Club', events = sample, 
                                         <div className="col-span-2 flex flex-col items-start justify-center gap-2 border-t border-slate-100 px-5 py-4 sm:col-span-1 sm:border-t-0">
                                             <p className="text-slate-600">{max ? `${count} of ${max} seats filled` : `${count} registered`}</p>
                                             {max && <progress value={count} max={max} aria-label={`Seats filled for ${e.name}`} className="w-full accent-indigo-950" />}
-                                            <button onClick={() => onOpen?.(e._id)} className={`rounded-lg border border-indigo-950 px-3 py-1.5 hover:bg-slate-100 ${focus} cursor-pointer`}>
+                                            <button onClick={() => navigate(`/dashboard/events/${e._id}/landing`)} className={`rounded-lg border border-indigo-950 px-3 py-1.5 hover:bg-slate-100 ${focus} cursor-pointer`}>
                                                 Manage
                                             </button>
                                         </div>

@@ -1,15 +1,17 @@
 import axios from "axios";
-import { createContext, useState } from "react";
+import { createContext, useEffect, useState } from "react";
 import toast from "react-hot-toast";
+import { data } from "react-router-dom";
 
 export const EventContext = createContext();
 
 export const EventProvider = ({ children }) => {
     const [events, setEvents] = useState([]);
+    const [allEvents, setAllEvents] = useState([]);
 
     const getEvents = async () => {
         try {
-            const { data } = await axios.get('/api/events/getevent');
+            const { data } = await axios.get('/api/events/getevents');
             if (data.success) {
                 setEvents(data.events);
             } else {
@@ -17,6 +19,20 @@ export const EventProvider = ({ children }) => {
             }
         } catch (error) {
             toast.error(error)
+        }
+    }
+
+    const getAllEvents = async () => {
+        try {
+            const { data } = await axios.get('/api/events/getallevents');
+            if (data.success) {
+                setAllEvents(data.allEvents);
+            } else {
+                console.log(data.message)
+                toast.error(data.message)
+            }
+        } catch (error) {
+            toast.error(error.message)
         }
     }
 
@@ -32,8 +48,9 @@ export const EventProvider = ({ children }) => {
                     ...prev,
                     data.event
                 ]);
-            }else{
-                toast.success(data.message);
+                return data.event
+            } else {
+                toast.error(data.message);
             }
         } catch (error) {
             toast.error(
@@ -50,8 +67,9 @@ export const EventProvider = ({ children }) => {
             );
             if (data.success) {
                 return data.event;
+            } else {
+                toast.error(data.message);
             }
-            toast.error(data.message);
         } catch (error) {
             toast.error(
                 error.response?.data?.message ||
@@ -60,11 +78,42 @@ export const EventProvider = ({ children }) => {
         }
     }
 
+    const saveSections = async (eventId, sections) => {
+        try {
+            const { data } = await axios.put(`/api/events/saveSection/${eventId}`, {sections});
+            if (data.success) {
+                toast.success(data.message);
+            } else {
+                toast.error(data.message);
+            }
+        } catch (error) {
+            toast.error(error.message);
+        }
+    }
+
+    const publishEvent = async (eventId, eventData) => {
+        try {
+            const { data } = await axios.put(`/api/events/publishevent/${eventId}`, {data: eventData});
+            if (data.success) {
+                setEvents(prev => prev.map(e => (e._id === data.event._id ? data.event : e)));
+                toast.success(data.message);
+            } else {
+                toast.error(data.message);
+            }
+        } catch (error) {
+            toast.error(error.message);
+        }
+    }
+
     const value = {
         events,
+        allEvents,
         getEvents,
         createEvent,
         getEventBySlug,
+        getAllEvents,
+        saveSections,
+        publishEvent,
     }
 
     return (

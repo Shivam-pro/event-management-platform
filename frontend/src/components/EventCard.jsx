@@ -12,12 +12,13 @@ import { Link } from 'react-router-dom';
 // };
 
 export default function EventCard({ event }) {
-//   const d = new Date(event.date);
-//   const month = d.toLocaleString('en-IN', { month: 'short' });
-//   const day = d.getDate();
-//   const color = fallbacks[hash(event.name) % fallbacks.length];
-//   const st = status[event.registrationState];
-//   const lowSeats = event.registrationState === 'open' && event.seatsLeft <= 10;
+  const d = new Date(event.date);
+  const month = d.toLocaleString('en-IN', { month: 'short' });
+  const day = d.getDate();
+  const color = '#3B5BDB';
+  //   const color = fallbacks[hash(event.name) % fallbacks.length];
+  //   const st = status[event.registrationState];
+  //   const lowSeats = event.registrationState === 'open' && event.seatsLeft <= 10;
 
   return (
     <Link
@@ -25,8 +26,8 @@ export default function EventCard({ event }) {
       className="group flex flex-col overflow-hidden rounded-2xl border border-[#E1E4F0] bg-white transition hover:border-[#3B5BDB] focus-visible:outline-solid focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#3B5BDB]"
     >
       <div className="relative aspect-video overflow-hidden" style={{ background: color }}>
-        {event.bannerUrl ? (
-          <img src={event.bannerUrl} alt="" loading="lazy" className="h-full w-full object-cover transition duration-300 group-hover:scale-105" />
+        {event.banner ? (
+          <img src={event.banner} alt="" loading="lazy" className="h-full w-full object-cover transition duration-300 group-hover:scale-105" />
         ) : (
           <div className="grid h-full place-items-center text-5xl font-bold text-white/80 font-['Bricolage_Grotesque',sans-serif]">
             {event.name.charAt(0)}
@@ -54,19 +55,9 @@ export default function EventCard({ event }) {
         </p>
         {event.organizerName && <p className="mt-1 text-sm text-[#7A809F]">By {event.organizerName}</p>}
 
-        <div className="mt-auto pt-4">
-          {st ? (
-            <span className={`inline-block rounded-full px-3 py-1 text-xs font-medium ${st.cls}`}>{st.text}</span>
-          ) : (
-            <span
-              className={`inline-block rounded-full px-3 py-1 text-xs font-medium ${
-                lowSeats ? 'bg-[#FFF4E0] text-[#8A5A00]' : 'bg-[#E3F7F1] text-[#157A60]'
-              }`}
-            >
-              {event.seatsLeft} {event.seatsLeft === 1 ? 'seat' : 'seats'} left
-            </span>
-          )}
-        </div>
+        {event.maxRegistrations && (
+          <p className="mt-auto pt-4 text-sm text-[#157A60]">Limit: {event.maxRegistrations} registrations</p>
+        )}
       </div>
     </Link>
   );

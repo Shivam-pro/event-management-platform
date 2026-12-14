@@ -1,8 +1,8 @@
 import { useContext, useEffect, useState } from 'react';
 import { Link } from 'react-router-dom';
-// import api from '../api/axios';
 import EventCard from '../components/EventCard';
 import { AuthContext } from '../../context/AuthContext';
+import { EventContext } from '../../context/EventContext';
 // import { useAuth } from '../context/AuthContext';
 
 // const PAGE_SIZE = 9;
@@ -31,12 +31,12 @@ function Skeleton() {
 
 export default function Home() {
   const { authUser } = useContext(AuthContext);
+  const { allEvents, getAllEvents } = useContext(EventContext)
   const [search, setSearch] = useState('');
   // const q = useDebounced(search);
   const [category, setCategory] = useState('');
   const [when, setWhen] = useState('upcoming'); // upcoming | past
 
-  const [events, setEvents] = useState([]);
   const [categories, setCategories] = useState([]);
   const [total, setTotal] = useState(0);
   const [page, setPage] = useState(1);
@@ -44,6 +44,10 @@ export default function Home() {
   const [loadingMore, setLoadingMore] = useState(false);
   const [error, setError] = useState('');
   const [reloadKey, setReloadKey] = useState(0);
+
+  useEffect(() => {
+    getAllEvents().finally(() => setLoading(false));
+  }, []);
 
   // // Reload from page 1 whenever a filter changes
   // useEffect(() => {
@@ -150,20 +154,15 @@ export default function Home() {
                 role="tab"
                 aria-selected={when === val}
                 onClick={() => setWhen(val)}
-                className={`rounded-lg px-4 py-1.5 transition ${
-                  when === val ? 'bg-white shadow-sm' : 'text-[#5A6080] hover:text-[#1B1F3B]'
-                }`}
+                className={`rounded-lg px-4 py-1.5 transition ${when === val ? 'bg-white shadow-sm' : 'text-[#5A6080] hover:text-[#1B1F3B]'
+                  }`}
               >
                 {label}
               </button>
             ))}
           </div>
 
-          {!loading && !error && (
-            <p className="text-sm text-[#5A6080]" aria-live="polite">
-              {total} {total === 1 ? 'event' : 'events'}
-            </p>
-          )}
+          {!loading && <p className="text-sm text-[#5A6080]">{allEvents.length} {allEvents.length === 1 ? 'event' : 'events'}</p>}
         </div>
 
         {categories.length > 0 && (
@@ -173,11 +172,10 @@ export default function Home() {
                 key={c || 'all'}
                 onClick={() => setCategory(c)}
                 aria-pressed={category === c}
-                className={`shrink-0 rounded-full border px-4 py-1.5 text-sm transition ${
-                  category === c
-                    ? 'border-[#3B5BDB] bg-[#3B5BDB] text-white'
-                    : 'border-[#C9CEE3] bg-white hover:border-[#3B5BDB]'
-                }`}
+                className={`shrink-0 rounded-full border px-4 py-1.5 text-sm transition ${category === c
+                  ? 'border-[#3B5BDB] bg-[#3B5BDB] text-white'
+                  : 'border-[#C9CEE3] bg-white hover:border-[#3B5BDB]'
+                  }`}
               >
                 {c || 'All categories'}
               </button>
@@ -202,7 +200,7 @@ export default function Home() {
                 <Skeleton key={i} />
               ))}
             </div>
-          ) : events.length === 0 ? (
+          ) : allEvents.length === 0 ? (
             <div className="rounded-2xl border border-dashed border-[#C9CEE3] bg-white p-12 text-center">
               <p className="text-lg font-semibold font-['Bricolage_Grotesque',sans-serif]">
                 {hasFilters ? 'No events match your search' : `No ${when} events yet`}
@@ -225,11 +223,11 @@ export default function Home() {
           ) : (
             <>
               <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-                {events.map((ev) => (
+                {allEvents.map((ev) => (
                   <EventCard key={ev._id} event={ev} />
                 ))}
               </div>
-              {events.length < total && (
+              {allEvents.length < total && (
                 <div className="mt-10 text-center">
                   <button
                     onClick={loadMore}
