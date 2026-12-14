@@ -45,7 +45,10 @@ export default function CreateEvent() {
 
     const handleBanner = (e) => {
         const file = e.target.files[0];
-        if (!file) return;
+        if (!file.type.startsWith('image/')) {
+            toast.error("Please upload an image");
+            return
+        };
         const reader = new FileReader();
         reader.onloadend = () => {
             setForm((prev) => ({
@@ -56,28 +59,29 @@ export default function CreateEvent() {
         reader.readAsDataURL(file);
     };
 
-    const handleSubmit = async (status) => {
-        // e.preventDefault()
-        // const status = e.nativeEvent.submitter?.value || 'draft'
+    const handleSubmit = async (e) => {
+        e.preventDefault()
 
-        if (!form.name || !form.location) return toast.error('Enter an event name and location')
+        if (!form.name || !form.date || !form.location) return toast.error('Enter an event name, date and location')
         if (!/[a-z0-9]/i.test(form.name)) return toast.error('Event name needs at least one English letter or number')
         if (form.startTime && form.endTime && form.endTime <= form.startTime) return toast.error('End time must be after start time')
         if (form.regStart && form.regEnd && form.regEnd <= form.regStart) return toast.error('Registration must close after it opens')
 
         setSaving(true);
-        const ok = await createEvent({
+        const event = await createEvent({
             ...form,
-            status,
+            status: 'draft',
             maxRegistrations: form.maxRegistrations ? Number(form.maxRegistrations) : undefined,
         })
-        setSaving(false);
-        if (ok) navigate('/dashboard') // your dashboard route
+        console.log(event._id)
+        setSaving(false)
+
+        if (event) navigate(`/dashboard/events/${event._id}/landing`)
     }
 
     return (
         <main className="min-h-screen bg-slate-100 px-5 py-8 text-indigo-950">
-            <form className="mx-auto max-w-3xl space-y-5">
+            <form onSubmit={handleSubmit} className="mx-auto max-w-3xl space-y-5">
                 <h1 className="text-3xl font-extrabold">Create event</h1>
 
                 <Section title="Event details">
@@ -120,11 +124,11 @@ export default function CreateEvent() {
                 </Section>
 
                 <div className="flex justify-end gap-3">
-                    <button type="submit" value="draft" disabled={saving} className="rounded-lg border border-indigo-950 bg-white px-4 py-2 disabled:opacity-50 cursor-pointer" onClick={() => handleSubmit("draft")}>
+                    {/* <button type="submit" value="draft" disabled={saving} className="rounded-lg border border-indigo-950 bg-white px-4 py-2 disabled:opacity-50 cursor-pointer" onClick={() => handleSubmit("draft")}>
                         Save draft
-                    </button>
-                    <button type="submit" value="published" disabled={saving} className="rounded-lg bg-amber-400 px-4 py-2 font-semibold disabled:opacity-50 cursor-pointer" onClick={() => handleSubmit("published")}>
-                        {saving ? 'Saving...' : 'Publish event'}
+                    </button> */}
+                    <button type="submit" disabled={saving} className="rounded-lg bg-amber-400 px-4 py-2 font-semibold disabled:opacity-50 cursor-pointer">
+                        {saving ? 'Saving...' : 'Save and Continue'}
                     </button>
                 </div>
             </form>
